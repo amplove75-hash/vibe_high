@@ -1,0 +1,69 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "teachers": {
+      "$u": {
+        ".read": "auth != null && auth.uid === $u",
+        ".write": "auth != null && auth.uid === $u && auth.token.firebase.sign_in_provider === 'google.com'"
+      }
+    },
+    "rooms": {
+      "$r": {
+        ".write": "auth != null && !newData.exists() && data.child('meta/owner').val() === auth.uid",
+        "meta": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.token.firebase.sign_in_provider === 'google.com' && newData.child('owner').val() === auth.uid && (!data.exists() || data.child('owner').val() === auth.uid)",
+          ".validate": "$r.matches(/^[0-9]{6}$/)"
+        },
+        "state": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('rooms').child($r).child('meta/owner').val() === auth.uid"
+        },
+        "students": {
+          ".read": "auth != null",
+          "$s": {
+            ".write": "auth != null && (root.child('rooms').child($r).child('meta/owner').val() === auth.uid || (newData.child('uid').val() === auth.uid && root.child('rooms').child($r).child('meta').exists() && (data.child('uid').val() === auth.uid || (!data.exists() && root.child('rooms').child($r).child('state/closed').val() !== true))))",
+            ".validate": "newData.hasChildren(['uid','nick']) && newData.child('nick').isString() && newData.child('nick').val().length <= 12"
+          }
+        },
+        "claim": {
+          ".read": "auth != null && root.child('rooms').child($r).child('meta/owner').val() === auth.uid",
+          "$s": {
+            ".write": "auth != null && (root.child('rooms').child($r).child('meta/owner').val() === auth.uid || (newData.val() === auth.uid && root.child('rooms').child($r).child('students').child($s).exists()))"
+          }
+        },
+        "pub": {
+          ".read": "auth != null",
+          "$s": {
+            ".write": "auth != null && (root.child('rooms').child($r).child('meta/owner').val() === auth.uid || root.child('rooms').child($r).child('students').child($s).child('uid').val() === auth.uid)",
+            "op": { "$l": { ".validate": "newData.isString() && newData.val().length <= 500" } }
+          }
+        },
+        "work": {
+          "$s": {
+            ".read": "auth != null",
+            ".write": "auth != null && (root.child('rooms').child($r).child('meta/owner').val() === auth.uid || root.child('rooms').child($r).child('students').child($s).child('uid').val() === auth.uid)",
+            "$w": { ".validate": "newData.isString() && newData.val().length <= 100000" }
+          }
+        },
+        "priv": {
+          ".read": "auth != null && root.child('rooms').child($r).child('meta/owner').val() === auth.uid",
+          "$s": {
+            ".read": "auth != null && root.child('rooms').child($r).child('students').child($s).child('uid').val() === auth.uid",
+            ".write": "auth != null && (root.child('rooms').child($r).child('meta/owner').val() === auth.uid || root.child('rooms').child($r).child('students').child($s).child('uid').val() === auth.uid)",
+            "sh": { "$q": { ".validate": "newData.isString() && newData.val().length <= 2000" } },
+            "log": { "$w": { ".validate": "newData.isString() && newData.val().length <= 3000" } }
+          }
+        },
+        "like": {
+          ".read": "auth != null",
+          "$l": { "$s": { "$m": {
+            ".write": "auth != null && root.child('rooms').child($r).child('students').child($m).child('uid').val() === auth.uid",
+            ".validate": "newData.val() === true"
+          } } }
+        }
+      }
+    }
+  }
+}
