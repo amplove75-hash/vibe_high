@@ -68,8 +68,9 @@ app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.dis
  else if(d.like){const p=`like/k${d.like}/${d.s}/${sid}`;DB.set(P(p),like?.['k'+d.like]?.[d.s]?.[sid]?null:true)}
  else if(d.ex)showWork(R,d.ex,studs[d.ex].nick,[4,6],4);
  else if(d.mn){msel=+d.mn;draw(1);$(`[data-mn="${msel}"]`)?.focus({preventScroll:true})}
- else if(d.ms){const m=G2.norm(me.pub.match),i=+d.ms;if(msel==null){if(m.a['k'+i]!=null){msel=m.a['k'+i];m.a['k'+i]=null}else return toast('먼저 위에서 속임수 이름을 골라요.')}else{G2.place(m,i,msel);msel=null}setMe('pub','match',m);draw(1);$(`[data-ms="${i}"]`)?.focus({preventScroll:true})}
- else if('mc'in d){const m=G2.norm(me.pub.match);G2.check(m);setMe('pub','match',m);msel=null;draw(1);toast(m.done?'여섯 쌍을 모두 맞췄어요.':`${Object.keys(m.ok).length}쌍을 맞췄어요. 나머지를 다시 살펴봐요.`)}
+ else if(d.ms){const m=G2.norm(me.pub.match),i=+d.ms;if(msel==null&&G2.wrongs(m).includes(i)){m.a['k'+i]=null}else if(msel==null){if(m.a['k'+i]!=null){msel=m.a['k'+i];m.a['k'+i]=null}else return toast('먼저 위에서 속임수 이름을 골라요.')}else{G2.place(m,i,msel);msel=null}setMe('pub','match',m);draw(1);$(`[data-ms="${i}"]`)?.focus({preventScroll:true})}
+ else if('mc'in d){const m=G2.norm(me.pub.match);G2.check(m);setMe('pub','match',m);msel=null;draw(1);if(m.done)toast('여섯 쌍을 모두 맞췄어요.');const r=$('#mres')||$('#main h2');r.scrollIntoView({block:'center'});r.focus({preventScroll:true})}
+ else if('mretry'in d||'mreset'in d){const m=G2.norm(me.pub.match);'mretry'in d?G2.retry(m):G2.reset(m);msel=null;setMe('pub','match',m);draw(1);$('.names')?.scrollIntoView({block:'center'});$('[data-mn]:enabled')?.focus({preventScroll:true})}
  else if(d.wc||d.wt){if(d.wc)wd.c=+d.wc;else wd.t=+d.wt;$('#wform').innerHTML=G2.form(wd,myWall());$(`#wform [data-${d.wc?'wc':'wt'}="${d.wc||d.wt}"]`)?.focus({preventScroll:true})}
  else if(d.wf){wf=d.wf=='all'?null:+d.wf;live()}
  else if('wp'in d){const x=wd.x.trim();if(wd.c==null)return toast('어디서 봤는지 골라 주세요.');if(x.length<5)return toast('어떤 화면이었는지 조금 더 적어 주세요.');if(wd.t==null)return toast('어떤 유형 같은지 골라 주세요.');if(myWall()>=G2.MAX)return;const id='p'+Math.round(DB.now());setMe('pub','wall/'+id,{x,c:wd.c,t:wd.t,at:DB.now()});(pub[sid]??={}).wall={...me.pub.wall};wd={x:'',c:null,t:null};wf=null;$('#wform').innerHTML=G2.form(wd,myWall());live();toast('벽에 올렸어요.')}
