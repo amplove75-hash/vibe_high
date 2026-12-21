@@ -70,3 +70,11 @@ dialog{border:0;border-radius:20px;padding:22px;width:min(900px,94vw);background
 .slot{border:2px dashed var(--mute);border-radius:12px;padding:8px 12px;text-align:center;background:var(--card)}.no{font-weight:700;font-size:.92rem}.mw{display:grid;gap:6px}.mc.good .m{color:inherit}
 .wp{background:var(--soft);border-radius:16px;padding:14px;display:grid;gap:10px;align-content:space-between}
 @media(max-width:600px){.names{position:sticky;top:0;z-index:1;background:var(--card);padding:8px 0;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.names .b{padding:6px 8px;font-size:.88rem;text-align:center}.names span{display:none}}
+/* 짝 맞추기: 고른 이름, 놓은 이름, 채운 칸 */
+.c0{--c:light-dark(#ffd75e,#7d6000)}.c1{--c:light-dark(#ffb39f,#8f3f2a)}.c2{--c:light-dark(#a9dcff,#1f5f8a)}.c3{--c:light-dark(#d3bdff,#5b3f9c)}.c4{--c:light-dark(#a5e6d2,#1c6b55)}.c5{--c:light-dark(#ffb8dc,#8a2f63)}
+.names .used{background:var(--c);border-color:var(--ink)}.names .sel{background:var(--blue);color:var(--on);border-color:var(--ink);box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--blue)}
+.names em{display:inline-block;font-style:normal;font-weight:700;font-size:.85rem}
+.slot.full{background:var(--c);border:2.5px solid var(--ink);font-size:1.05rem}.slot.wait{border:2.5px dashed var(--blue);color:var(--blue);font-weight:700}
+.now{border-radius:12px;padding:10px 14px;background:var(--soft)}.now.on{background:var(--blue);color:var(--on)}
+@media(max-width:600px){.names em{display:block}}
+.pick[aria-pressed=true]{background:var(--blue);color:var(--on)}.pick[aria-pressed=true]::after{content:"✓ 선택함";display:block;font-size:.88rem}
