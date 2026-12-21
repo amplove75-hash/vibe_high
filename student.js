@@ -28,7 +28,9 @@ async function start(){const[a,b,c]=await Promise.all(['pub','work','priv'].map(
   DB.on(P('meta'),v=>{if(!v)return bye('수업 방이 닫혔어요.');meta=v;const u=okUrl(v.aiUrl);$('#ai').hidden=!u;if(u)$('#ai').href=u}),
   DB.on(P('state'),v=>{st={l:0,a:0,follow:true,...v};sync();draw()}),
   DB.on(P('students'),v=>{studs=v||{};if(!studs[sid])return bye('선생님이 내보냈어요. 닉네임을 바꿔 다시 들어와 주세요.');if(studs[sid].uid!==uid)return bye('다른 기기에서 같은 닉네임으로 들어왔어요.');live()}),
-  DB.on(P('pub'),v=>{pub=v||{};live()}),DB.on(P('like'),v=>{like=v||{};live()})]}
+  DB.on(P('pub'),v=>{pub=v||{};
+   // 선생님이 지운 제보는 내 화면에서도 지워요
+   if(me.pub.wall&&!Object.keys(q).length){const w=pub[sid]?.wall||{};let c=0;for(const k in me.pub.wall)if(me.pub.wall[k]&&!w[k]){delete me.pub.wall[k];c=1}if(c&&$('#wform')&&document.activeElement?.id!='wx')$('#wform').innerHTML=G2.form(wd,myWall())}live()}),DB.on(P('like'),v=>{like=v||{};live()})]}
 function bye(m){if(!ready)return;ready=0;offs.forEach(f=>f());offs=[];for(const k in q)delete q[k];try{delete sessionStorage.museum}catch{}$('#dlg')?.close();join(m)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();if(ready)DB.up(P('students/'+sid),{away:document.hidden,uid,nick})});
 // 선생님이 시작한 게임에 맞추기
@@ -36,23 +38,23 @@ function sync(){let g=game();const id=st.gid||0;if(!id)return;if(g.gid!==id){if(
 const roundOver=()=>st.gid&&DB.now()-st.gs>=G1.LIMIT*1000,pos=()=>st.follow?[st.l,st.a]:[sl,sa];
 const maker=n=>`<div class="row">${WORKS.map(x=>`<button class="b ${n==x[0]?'p':''}" data-w="${x[0]}" aria-pressed="${n==x[0]}">${x[1]}</button>`).join('')}</div><label>AI에게 한 말<textarea rows="3" maxlength="3000" data-f="priv|log/k${n}" placeholder="예: 구독 서비스 소개 페이지를 HTML로 만들어 줘">${esc(me.priv.log?.['k'+n])}</textarea></label><label>AI가 준 코드 붙여넣기<textarea rows="6" maxlength="100000" data-f="work|k${n}" spellcheck="false" placeholder="<!DOCTYPE html>부터 끝까지 붙여 넣어요">${esc(me.work['k'+n])}</textarea></label><div class="row"><button class="b p" data-run="${n}">결과 보기</button></div><iframe id="pv" title="내 화면 미리보기" sandbox="allow-scripts"></iframe>`;
 const talk=l=>`<div class="two">${[0,1].map(i=>`<button class="pick" data-vote="${l},${i}" aria-pressed="${me.pub.vote?.['k'+l]===i}">${L[l][1][2][4+i]}</button>`).join('')}</div><label>그렇게 생각한 이유<textarea rows="3" maxlength="500" data-f="pub|op/k${l}" placeholder="한두 문장이면 충분해요. 친구들도 볼 수 있어요.">${esc(me.pub.op?.['k'+l])}</textarea></label><div id="talk" style="display:grid;gap:10px"></div>`;
-const sheet=l=>(l==0?mineHtml(me.priv.g):'')+L[l][1][3].slice(4).map((z,i)=>`<label>${z}<textarea rows="3" maxlength="2000" data-f="priv|sh/${l}-${i}">${esc(me.priv.sh?.[l+'-'+i])}</textarea></label>`).join('')+'<p class="m">쓰는 대로 저장되고 선생님만 볼 수 있어요.</p>';
+const sheet=l=>(l==0?mineHtml(me.priv.g):l==1?G2.mine(me.pub.wall):'')+L[l][1][3].slice(4).map((z,i)=>`<label>${z}<textarea rows="3" maxlength="2000" data-f="priv|sh/${l}-${i}">${esc(me.priv.sh?.[l+'-'+i])}</textarea></label>`).join('')+'<p class="m">쓰는 대로 저장되고 선생님만 볼 수 있어요.</p>';
 const types=()=>`<div class="g">${TYPES.map((t,i)=>`<button class="room ${['try','make','talk','sheet'][i%4]} pick" style="text-align:start" data-type="${i}" aria-pressed="${me.pub.type===i}"><h3>${t[0]}</h3><p style="font-size:.92rem;font-weight:400">${t[1]}</p></button>`).join('')}</div>`;
 const mus=()=>st.mus?'<p>작품을 누르면 속이는 화면과 정직한 화면을 비교할 수 있어요.</p><div id="mus"></div>':'<p>아직 준비 중이에요. 선생님이 문을 열면 우리 반 작품을 볼 수 있어요.</p><div id="mus"></div>';
 function draw(force){if(!ready||!st)return;const f=st.follow,[l,a]=pos(),t=f?'today':tab,x=L[l][1][a];
  const lk=st.lock||st.one?.[sid];$('#lock').hidden=!lk;[...$('.S').children].forEach(e=>{if(e.id!='lock')e.inert=!!lk});if(lk)$('#dlg')?.close();
  put($('#tabs'),[['today','오늘 수업'],['make','내 작업실'],['talk','토론 광장'],['sheet','내 활동지'],['mus','박물관']].map(z=>`<button data-tab="${z[0]}" ${f&&z[0]!='today'?'disabled':''} ${t==z[0]?'aria-current="page"':''}>${z[1]}</button>`).join(''));
- spot();const s=JSON.stringify([f,l,a,t,w,st.gid,st.gs,st.rec,st.mus]);if(!force&&s===sig)return;sig=s;let b='';
+ spot();const s=JSON.stringify([f,l,a,t,w,st.gid,st.gs,st.rec,st.mus,st.m2]);if(!force&&s===sig)return;sig=s;let b='';
  if(t=='today'){if(x[0]=='make')w=l+1;b=`${f?'<p class="m">선생님과 함께 이동하는 중이에요.</p>':`<div class="row"><button class="b" data-sl="-1" ${l?'':'disabled'}>이전 차시</button><button class="b" data-sl="1" ${l<7?'':'disabled'}>다음 차시</button></div>`}<p class="m">${l+1}차시 · ${L[l][0]}</p><div class="steps">${L[l][1].map((z,j)=>`<button class="${z[0]}" data-sa="${j}" ${f?'disabled':''} ${j==a?'aria-current="step"':''}>${K[z[0]]}<br>${z[1]}</button>`).join('')}</div><h2>${x[1]}</h2><p class="lead">${x[2]}</p>`+
-  (x[0]=='talk'?talk(l):x[0]=='sheet'?sheet(l):x[0]=='make'?maker(w):l==0&&a==0?G1.view(game(),f&&!roundOver()):l==0?mineHtml(me.priv.g)+(st.rec?recHtml(st.rec):'<div class="box"><h3>먼저 예상해 봐요</h3><p>우리 반이 가장 많이 막힌 곳은 어디일까요? 짝과 이야기하면 선생님이 결과를 공개해요.</p></div>'):l==3?types():l==7&&a==0?mus():'<div class="box"><h3>함께 하는 활동</h3><p>선생님의 안내에 따라 활동해요.</p></div>')}
+  (x[0]=='talk'?talk(l):x[0]=='sheet'?sheet(l):x[0]=='make'?maker(w):l==0&&a==0?G1.view(game(),f&&!roundOver()):l==0?mineHtml(me.priv.g)+(st.rec?recHtml(st.rec):'<div class="box"><h3>먼저 예상해 봐요</h3><p>우리 반이 가장 많이 막힌 곳은 어디일까요? 짝과 이야기하면 선생님이 결과를 공개해요.</p></div>'):l==1&&a==0?G2.match(G2.norm(me.pub.match),msel,st.m2):l==1?`<div id="wform">${G2.form(wd,myWall())}</div><div id="wall" style="display:grid;gap:12px"></div>`:l==3?types():l==7&&a==0?mus():'<div class="box"><h3>함께 하는 활동</h3><p>선생님의 안내에 따라 활동해요.</p></div>')}
  if(t=='make')b=`<h2>내 작업실</h2><p>세 화면이 차례로 쌓여요.</p>${maker(w)}`;
  if(t=='talk'||t=='sheet'){const n=t=='talk'?2:3;b=`<h2>${n==2?'토론 광장':'내 활동지'}</h2><p>${n==2?'지난 토론도 다시 열어 생각을 보탤 수 있어요.':'8장이 모이면 나의 AI 윤리 노트가 돼요.'}</p>${n==3?'<div><button class="b" data-print>내 활동지 PDF로 저장</button></div>':''}<div class="list">${L.map((z,i)=>`<button class="it" data-jump="${i},${n}"><span><span class="m">${i+1}차시</span> <b>${z[1][n][1]}</b></span><span class="k ${t}">${n==2?(me.pub.vote?.['k'+i]!=null?'투표함':'참여하기'):sh(me.priv,i)+' / 3칸'}</span></button>`).join('')}</div>`}
  if(t=='mus')b=`<h2>박물관</h2>${mus()}`;
  $('#main').innerHTML=b;if($('#pv'))frame($('#pv'),me.work['k'+w]);live()}
 // 친구들 소식만 바꾸고, 내가 쓰는 칸은 건드리지 않아요
-function live(){if(!ready||!st)return;const[l]=pos();if($('#talk')){const v=me.pub.vote?.['k'+l]!=null;put($('#talk'),v?`<div class="box"><h3>우리 반 투표</h3>${tallyHtml(pub,l)}</div><div class="box"><h3>친구들의 이유</h3>${opsHtml(pub,studs,like,l,sid)}</div>`:'<p class="m">투표하면 친구들의 생각이 보여요.</p>')}
+function live(){if(!ready||!st)return;const[l]=pos();if($('#wall'))put($('#wall'),G2.wall(pub,studs,like,wf,sid));if($('#talk')){const v=me.pub.vote?.['k'+l]!=null;put($('#talk'),v?`<div class="box"><h3>우리 반 투표</h3>${tallyHtml(pub,l)}</div><div class="box"><h3>친구들의 이유</h3>${opsHtml(pub,studs,like,l,sid)}</div>`:'<p class="m">투표하면 친구들의 생각이 보여요.</p>')}
  if($('#mus'))put($('#mus'),roomsHtml(pub,studs,st.mus))}
-let spk='';async function spot(){const s=st.spot,k=s?s.s+s.k+s.at:'';if(k===spk)return;spk=k;const el=$('#spot');if(!s){el.innerHTML='';return}
+let spk='';let msel=null,wd={x:'',c:null,t:null},wf=null;const myWall=()=>Object.values(me.pub.wall||{}).filter(p=>p?.x).length;async function spot(){const s=st.spot,k=s?s.s+s.k+s.at:'';if(k===spk)return;spk=k;const el=$('#spot');if(!s){el.innerHTML='';return}
  el.innerHTML=`<p class="say">${esc(s.nick)}의 ${WORKS.find(x=>x[0]==s.k)?.[1]||'작품'}을 함께 보고 있어요.</p><div class="main"><iframe title="함께 보는 작품" sandbox="allow-scripts" style="height:55vh"></iframe></div>`;const c=await DB.get(P(`work/${s.s}/k${s.k}`));if(spk===k)frame(el.querySelector('iframe'),c)}
 app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled||!ready)return;const d=t.dataset,n=s=>s.split(',').map(Number);
  if(d.g){const g=game();G1.act(g,d.g);saveG(g);draw(1);$('#g1h')?.focus({preventScroll:true});$('.g1')?.scrollIntoView({block:'nearest'})}
@@ -65,9 +67,17 @@ app.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.dis
  else if(d.type){setMe('pub','type',+d.type);document.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',b===t))}
  else if(d.like){const p=`like/k${d.like}/${d.s}/${sid}`;DB.set(P(p),like?.['k'+d.like]?.[d.s]?.[sid]?null:true)}
  else if(d.ex)showWork(R,d.ex,studs[d.ex].nick,[4,6],4);
+ else if(d.mn){msel=+d.mn;draw(1);$(`[data-mn="${msel}"]`)?.focus({preventScroll:true})}
+ else if(d.ms){const m=G2.norm(me.pub.match),i=+d.ms;if(msel==null){if(m.a['k'+i]!=null){msel=m.a['k'+i];m.a['k'+i]=null}else return toast('먼저 위에서 속임수 이름을 골라요.')}else{G2.place(m,i,msel);msel=null}setMe('pub','match',m);draw(1);$(`[data-ms="${i}"]`)?.focus({preventScroll:true})}
+ else if('mc'in d){const m=G2.norm(me.pub.match);G2.check(m);setMe('pub','match',m);msel=null;draw(1);toast(m.done?'여섯 쌍을 모두 맞췄어요.':`${Object.keys(m.ok).length}쌍을 맞췄어요. 나머지를 다시 살펴봐요.`)}
+ else if(d.wc||d.wt){if(d.wc)wd.c=+d.wc;else wd.t=+d.wt;$('#wform').innerHTML=G2.form(wd,myWall());$(`#wform [data-${d.wc?'wc':'wt'}="${d.wc||d.wt}"]`)?.focus({preventScroll:true})}
+ else if(d.wf){wf=d.wf=='all'?null:+d.wf;live()}
+ else if('wp'in d){const x=wd.x.trim();if(wd.c==null)return toast('어디서 봤는지 골라 주세요.');if(x.length<5)return toast('어떤 화면이었는지 조금 더 적어 주세요.');if(wd.t==null)return toast('어떤 유형 같은지 골라 주세요.');if(myWall()>=G2.MAX)return;const id='p'+Math.round(DB.now());setMe('pub','wall/'+id,{x,c:wd.c,t:wd.t,at:DB.now()});(pub[sid]??={}).wall={...me.pub.wall};wd={x:'',c:null,t:null};wf=null;$('#wform').innerHTML=G2.form(wd,myWall());live();toast('벽에 올렸어요.')}
+ else if(d.wl)DB.set(P(`like/wall/${d.wl}/${sid}`),like?.wall?.[d.wl]?.[sid]?null:true);
+ else if(d.wd){if(d.s!==sid)return;setMe('pub','wall/'+d.wd,null);(pub[sid]??={}).wall={...me.pub.wall};if($('#wform'))$('#wform').innerHTML=G2.form(wd,myWall());live()}
  else if('print'in d)printSheets([{nick,priv:me.priv}]);
  else if('out'in d){flush().then(()=>DB.up(P('students/'+sid),{on:false,uid,nick})).then(()=>bye(''))}});
-app.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const[a,p]=f.split('|'),v=e.target.value;setMe(a,p,v);if(a=='work'){const has=v.trim()?true:null;if(!!me.pub.done?.[p]!==!!has)setMe('pub','done/'+p,has)}});
+app.addEventListener('input',e=>{if(e.target.id=='wx'){wd.x=e.target.value;return}const f=e.target.dataset.f;if(!f)return;const[a,p]=f.split('|'),v=e.target.value;setMe(a,p,v);if(a=='work'){const has=v.trim()?true:null;if(!!me.pub.done?.[p]!==!!has)setMe('pub','done/'+p,has)}});
 app.addEventListener('change',e=>{const k=e.target.dataset.gc;if(k){const g=game();G1.check(g,k,e.target.checked);saveG(g)}});
 setInterval(()=>{if(!ready||!st||st.gp)return;const g=game();if(!g.t0||g.end)return;if(G1.tick(g,DB.now())){saveG(g);draw(1);return}const x=$('[data-left]');if(x)x.textContent=G1.left(g,DB.now())},500);
 DB.init('student').then(()=>{let s={};try{s=JSON.parse(sessionStorage.museum||'{}')}catch{}const u=new URLSearchParams(location.search).get('room');s.R&&s.nick&&(!u||u===s.R)?enter(s.R,s.nick):join()}).catch(e=>{console.warn(e);app.innerHTML='<div class="join"><h1>연결하지 못했어요</h1><p>인터넷 연결을 확인하고 새로고침해 주세요. 학교에서 막혀 있을 수도 있어요.</p></div>'})}

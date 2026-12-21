@@ -1,0 +1,34 @@
+/* 2차시: 여섯 유형 짝 맞추기 + 사례 제보 벽. 카드 문구는 CARDS에서 고쳐요. */
+window.G2=(()=>{
+// t: 정답 유형 번호(lessons.js의 TYPES 순서), h: 가상의 화면, why: 해설, was: 1차시 게임에서 만난 자리
+const CARDS=[
+{t:2,n:'꽃 배달 주문',h:'<p>튤립 한 다발 <b>18,000원</b></p><p class="tick">선물 포장 추가 3,000원</p><p class="tick">파손 보장 추가 2,500원</p><i class="bt">주문하기</i>',why:'고르지 않은 유료 옵션이 처음부터 선택되어 있어요.',was:'"한 달 쉬기"와 할인 문자가 미리 체크되어 있었죠.'},
+{t:5,n:'메모 앱 알림',h:'<p><b>알림을 켜 주세요</b></p><p>어제도, 그제도 [나중에]를 눌렀지만 앱을 켤 때마다 이 창이 떠요.</p><i class="bt">알림 켜기</i><i class="ln">나중에</i>',why:'이미 거절했는데도 같은 요구를 계속 띄워 지치게 해요.',was:'"정말 가시나요?", "취소하시겠어요?" 하고 거듭 물었죠.'},
+{t:0,n:'음악 앱 영수증',h:'<p><b>결제가 완료됐어요</b></p><p>무료 체험이 지난주에 끝나 10,900원이 결제됐어요.</p><p class="sm">미리 보낸 안내나 동의 요청은 없었어요.</p>',why:'무료에서 유료로 바뀌는데 미리 알리고 동의받지 않았어요.',was:'[내 정보] 맨 아래에 월 9,900원 안내가 작게 있었죠.'},
+{t:4,n:'운동 앱 고객센터',h:'<p>가입: <b>앱에서 버튼 한 번</b></p><p>해지: 평일 오전 10시부터 11시까지 전화 상담</p><i class="ln">통화 대기 인원 38명</i>',why:'가입은 쉬운데 해지는 훨씬 어렵게 만들었어요.',was:'해지 메뉴가 [혜택 관리] 안에 숨어 있었죠.'},
+{t:1,n:'펜션 예약',h:'<p>검색 화면: 1박 <b>49,000원</b></p><p>결제 화면: 1박 <b>67,000원</b></p><p class="sm">필수 청소비 12,000원, 필수 예약 수수료 6,000원 포함</p>',why:'꼭 내야 하는 돈을 처음에 숨기고 결제 직전에 보여 줘요.',was:'마지막 단계에서야 수수료 2,900원이 나타났죠.'},
+{t:3,n:'게임 멤버십 안내',h:'<p><b>멤버십을 시작할까요?</b></p><i class="bt big">지금 시작하기</i><p class="sm">그냥 무료로 계속하기</p>',why:'회사가 원하는 선택만 크고 화려해서 다른 선택이 없는 것처럼 보여요.',was:'[아니요, 남을래요]만 크고 해지 버튼은 작은 글씨였죠.'}];
+const KINDS=['쇼핑','게임','영상·음악','배달·예약','SNS','공부','그 밖'],MAX=3;
+const norm=m=>({a:m?.a||{},ok:m?.ok||{},f:m?.f||{},t:m?.t||0,done:!!m?.done});
+const card=(c,i,inner,cls='')=>`<div class="mc ${cls}"><p class="mt">${c.n}</p><div class="ms">${c.h}</div>${inner}</div>`;
+const why=c=>`<p><b>${TYPES[c.t][0]}</b><br>${c.why}</p><p class="m">1차시 게임에서는 ${c.was}</p>`;
+// 학생 화면
+function match(m,sel,rev){const left=CARDS.filter((_,i)=>!m.ok['k'+i]).length,all=CARDS.every((_,i)=>m.a['k'+i]!=null);
+ return `${m.done?`<div class="box"><h3>여섯 쌍을 모두 맞췄어요</h3><p>확인하기를 ${m.t}번 눌렀어요. 가장 헷갈린 카드를 짝에게 설명해 주세요.</p></div>`:rev?'<div class="box"><h3>선생님이 정답을 공개했어요</h3><p>내 답과 비교하며 해설을 읽어 봐요.</p></div>':`<p>속임수 이름을 고른 다음, 어울리는 화면의 빈칸을 눌러요.</p><div class="names" role="group" aria-label="속임수 이름">${TYPES.map((t,i)=>{const used=CARDS.some((_,j)=>m.a['k'+j]===i);return `<button class="b ${sel===i?'p':''}" data-mn="${i}" aria-pressed="${sel===i}" ${CARDS.some((c,j)=>c.t===i&&m.ok['k'+j])?'disabled':''}><b>${t[0]}</b><span>${t[1]}</span>${used?'<span class="sr">놓음</span>':''}</button>`}).join('')}</div>`}
+ <div class="mg">${CARDS.map((c,i)=>{const k='k'+i,a=m.a[k],ok=m.ok[k];return card(c,i,ok||rev?`${rev&&!ok&&a!=null?`<p class="m">내 답: ${TYPES[a][0]}</p>`:''}<div class="mw">${why(c)}</div>`:`<button class="slot" data-ms="${i}">${a!=null?`<b>${TYPES[a][0]}</b>`:'여기에 이름 놓기'}</button>${m.t&&a!=null&&m.a['x'+i]===a?'<p class="no">아니에요. 다른 이름을 골라 봐요.</p>':''}`,ok?'good':'')}).join('')}</div>
+ ${m.done||rev?'':`<div><button class="b p" data-mc ${all?'':'disabled'}>확인하기</button> <span class="m">${all?`남은 카드 ${left}장`:'빈칸을 모두 채우면 확인할 수 있어요.'}</span></div>`}`}
+// 이름 놓기: 같은 이름은 한 곳에만
+function place(m,i,n){for(const j in CARDS)if(m.a['k'+j]===n)m.a['k'+j]=null;m.a['k'+i]=n}
+function check(m){m.t++;CARDS.forEach((c,i)=>{const k='k'+i;if(m.ok[k])return;if(m.a[k]===c.t){m.ok[k]=true;if(m.t===1)m.f[k]=true}else m.a['x'+i]=m.a[k]});m.done=CARDS.every((_,i)=>m.ok['k'+i])}
+// 선생님 화면
+function matchT(D,ids,rev){const r=ids.map(s=>norm(D.pub[s]?.match)),tried=r.filter(m=>m.t);
+ return `<div class="box"><div class="fig"><p><b>${r.filter(m=>m.done).length} / ${ids.length}명</b>모두 맞힘</p><p><b>${tried.length}명</b>확인해 봄</p></div></div><div class="box"><h3>한 번에 맞힌 학생</h3>${CARDS.map((c,i)=>{const n=tried.filter(m=>m.f['k'+i]).length;return `<div><div class="row sp"><span><b>${TYPES[c.t][0]}</b> ${c.n}</span><b>${n}명</b></div><div class="meter"><b style="width:${n/(tried.length||1)*100}%"></b></div></div>`}).join('')}<p class="m">막대가 짧은 카드를 골라 함께 이야기해 보세요.</p></div><div class="row"><button class="b p" data-m2>${rev?'정답 다시 가리기':'학생 화면에 정답과 해설 공개'}</button></div>${rev?`<div class="mg">${CARDS.map((c,i)=>card(c,i,`<div class="mw">${why(c)}</div>`)).join('')}</div>`:''}`}
+// 사례 벽
+const posts=(pub,studs)=>Object.keys(pub||{}).filter(s=>studs?.[s]).flatMap(s=>Object.entries(pub[s].wall||{}).filter(([,p])=>p?.x).map(([id,p])=>({s,id,...p}))).sort((a,b)=>b.at-a.at);
+const tname=t=>t>=0&&TYPES[t]?TYPES[t][0]:'아직 모르겠어요';
+const post=(p,nick,like,me,del)=>{const k=p.s+'__'+p.id,l=like?.wall?.[k]||{},n=Object.keys(l).length;return `<div class="wp"><div class="row"><span class="k try">${esc(tname(p.t))}</span><span class="k make">${esc(KINDS[p.c]||KINDS[6])}</span></div><p style="white-space:pre-wrap">${esc(p.x)}</p><div class="row sp"><span class="m">${esc(nick)}</span><span class="row">${me?`<button class="b" data-wl="${esc(k)}" aria-pressed="${!!l[me]}" ${p.s===me?'disabled':''}>나도 봤어요 ${n}</button>`:`<span class="k talk">나도 봤어요 ${n}</span>`}${del||p.s===me?`<button class="b" data-wd="${esc(p.id)}" data-s="${esc(p.s)}">지우기</button>`:''}</span></div></div>`};
+function wall(pub,studs,like,flt,me,del){const all=posts(pub,studs),v=flt==null?all:all.filter(p=>p.t===flt);
+ return `<h3>우리 반 제보 ${all.length}건</h3><div class="row" role="group" aria-label="유형으로 골라 보기"><button class="b ${flt==null?'p':''}" data-wf="all" aria-pressed="${flt==null}">전체</button>${TYPES.map((t,i)=>`<button class="b ${flt===i?'p':''}" data-wf="${i}" aria-pressed="${flt===i}">${t[0]} ${all.filter(p=>p.t===i).length}</button>`).join('')}<button class="b ${flt===-1?'p':''}" data-wf="-1" aria-pressed="${flt===-1}">아직 모르겠어요 ${all.filter(p=>p.t===-1).length}</button></div><div class="wg">${v.map(p=>post(p,studs[p.s].nick,like,me,del)).join('')||'<p class="m">아직 제보가 없어요.</p>'}</div>`}
+const form=(d,n)=>n>=MAX?`<div class="box"><p>제보 ${MAX}건을 모두 올렸어요. 바꾸고 싶으면 하나를 지우고 다시 써요.</p></div>`:`<div class="box"><h3>내가 본 속임수 제보하기</h3><p class="m">회사 이름은 쓰지 않아도 돼요. 이름, 계정, 결제 정보는 적지 않아요.</p><div class="row" role="group" aria-label="어디서 봤나요">${KINDS.map((k,i)=>`<button class="b ${d.c===i?'p':''}" data-wc="${i}" aria-pressed="${d.c===i}">${k}</button>`).join('')}</div><label>어떤 화면이었나요?<textarea id="wx" rows="3" maxlength="200" placeholder="예: 앱을 켤 때마다 구독하라는 창이 뜨고 닫기 버튼이 아주 작았다">${esc(d.x)}</textarea></label><p><b>어떤 유형 같나요?</b></p><div class="row" role="group" aria-label="유형">${[...TYPES.map((t,i)=>[i,t[0]]),[-1,'아직 모르겠어요']].map(([i,t])=>`<button class="b ${d.t===i?'p':''}" data-wt="${i}" aria-pressed="${d.t===i}">${t}</button>`).join('')}</div><div class="row"><button class="b p" data-wp>벽에 올리기</button><span class="m">${MAX-n}건 더 올릴 수 있어요.</span></div></div>`;
+const mine=w=>{const p=Object.values(w||{}).filter(p=>p?.x);return p.length?`<div class="box"><h3>내가 제보한 사례</h3>${p.map(x=>`<p><b>${esc(tname(x.t))}</b> ${esc(x.x)}</p>`).join('')}</div>`:''};
+return{CARDS,MAX,norm,match,place,check,matchT,wall,form,mine}})();
