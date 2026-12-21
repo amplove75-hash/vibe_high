@@ -21,7 +21,7 @@ const put=(el,h)=>{if(el&&el._h!==h){el._h=h;el.innerHTML=h;return true}return f
 const keyOf=n=>'n_'+[...n.trim().normalize('NFC')].map(c=>/[.#$\[\]\/%]/.test(c)||c<' '?'_'+c.charCodeAt(0).toString(16):c).join('');
 const kind=k=>`<span class="k ${k}">${K[k]}</span>`,sh=(p,l)=>[0,1,2].filter(i=>(p?.sh?.[l+'-'+i]||'').trim()).length;
 const okUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
-const frame=(f,c)=>{f.srcdoc=c||'<p style="font-family:sans-serif;color:#555;text-align:center;margin-top:90px">코드를 넣으면 여기에 보여요</p>'};
+const frame=(f,c)=>{f.srcdoc=G3.clean(c)||'<p style="font-family:sans-serif;color:#555;text-align:center;margin-top:90px">코드를 넣으면 여기에 보여요</p>'};
 const tally=(pub,l)=>{const t=[0,0];for(const s in pub||{}){const v=pub[s].vote?.['k'+l];if(v===0||v===1)t[v]++}return t};
 const tallyHtml=(pub,l)=>{const x=L[l][1][2],t=tally(pub,l),n=t[0]+t[1]||1;return[0,1].map(i=>`<div><div class="row sp"><b>${x[4+i]}</b><span>${t[i]}명</span></div><div class="meter"><b style="width:${t[i]/n*100}%"></b></div></div>`).join('')};
 const opsHtml=(pub,studs,like,l,me,del)=>{const r=Object.keys(pub||{}).filter(s=>studs?.[s]&&(pub[s].op?.['k'+l]||'').trim()).map(s=>({s,n:Object.keys(like?.['k'+l]?.[s]||{}).length})).sort((a,b)=>b.n-a.n);
@@ -35,6 +35,7 @@ async function showWork(room,s,nick,ks,k,extra=''){let d=$('#dlg');if(!d){d=docu
  const go=k=>{d.dataset.k=k;d.querySelectorAll('[data-k]').forEach(b=>{b.classList.toggle('p',b.dataset.k==k);b.setAttribute('aria-pressed',b.dataset.k==k)});frame(d.querySelector('iframe'),w['k'+k])};
  d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>go(b.dataset.k));go(k);d.dataset.s=s;if(!d.open)d.showModal()}
 function printSheets(list){let p=$('#print');if(!p){p=document.createElement('div');p.id='print';document.body.append(p)}
- p.innerHTML=list.map(({nick,priv,pub})=>`<section><h2>${esc(nick)}의 AI 윤리 노트</h2>${mineHtml(priv?.g)}${G2.noteView(pub?.match,priv?.note)}${L.map((q,l)=>sh(priv,l)?`<h3>${l+1}차시 ${q[1][3][1]}</h3>${q[1][3].slice(4).map((z,i)=>`<p><b>${z}</b>\n${esc(priv.sh?.[l+'-'+i]||'')}</p>`).join('')}`:'').join('')}${WORKS.filter(w=>priv?.log?.['k'+w[0]]).map(w=>`<h3>AI에게 한 말: ${w[1]}</h3><p>${esc(priv.log['k'+w[0]])}</p>`).join('')}</section>`).join('');document.fonts.ready.then(()=>print())}
+ p.innerHTML=list.map(({nick,priv,pub})=>`<section><h2>${esc(nick)}의 AI 윤리 노트</h2>${mineHtml(priv?.g)}${G2.noteView(pub?.match,priv?.note)}${G3.view(pub)}${L.map((q,l)=>sh(priv,l)?`<h3>${l+1}차시 ${q[1][3][1]}</h3>${q[1][3].slice(4).map((z,i)=>`<p><b>${z}</b>\n${esc(priv.sh?.[l+'-'+i]||'')}</p>`).join('')}`:'').join('')}${WORKS.filter(w=>priv?.log?.['k'+w[0]]).map(w=>`<h3>AI에게 한 말: ${w[1]}</h3><p>${esc(priv.log['k'+w[0]])}</p>`).join('')}</section>`).join('');document.fonts.ready.then(()=>print())}
+async function copy(t){let ok=0;try{await navigator.clipboard.writeText(t);ok=1}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{}a.remove()}toast(ok?'복사했어요. AI에 붙여 넣어요.':'복사가 안 돼요. 글을 직접 선택해서 복사해 주세요.')}
 let big=0;try{big=localStorage.museumBig==1}catch{}document.documentElement.classList.toggle('big',!!big);
 document.addEventListener('click',e=>{if(e.target.id=='big'){big=!big;document.documentElement.classList.toggle('big',big);e.target.textContent=big?'글자 보통':'글자 크게';try{localStorage.museumBig=big?1:0}catch{}}});

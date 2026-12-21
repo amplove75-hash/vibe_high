@@ -81,3 +81,7 @@ dialog{border:0;border-radius:20px;padding:22px;width:min(900px,94vw);background
 .res2{background:var(--talk);border:2.5px solid var(--ink);border-radius:16px;padding:14px 16px;display:grid;gap:10px}
 .badc{background:var(--talk)}.slot.bad{border:2.5px solid var(--ink);background:var(--card)}
 .note{background:var(--sheet)}.note .m{color:inherit}
+/* 3차시 */
+.bd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px}.bc{border-radius:18px;padding:16px;min-height:170px;display:grid;gap:8px;align-content:space-between;background:var(--c)}.bc p{font-size:.92rem}.bc h3{font-size:1.3rem}.bc.back{background:var(--blue);color:var(--on)}.bc.back h3{font-size:3rem;text-align:center}.go{font-size:1.15rem;padding:12px 26px}
+.ckl{display:grid;gap:8px}.ckl .b{display:flex;gap:10px;align-items:center;text-align:start;font-weight:400;background:var(--card)}.bx{flex:none;width:24px;height:24px;border:2px solid var(--mute);border-radius:7px;display:grid;place-items:center}.ckl [aria-pressed=true]{background:var(--blue);color:var(--on);font-weight:700}.ckl [aria-pressed=true] .bx{border-color:currentColor}.ckl [aria-pressed=true] .bx::before{content:"✓"}
+.bar .b.on{background:var(--try)}
